@@ -31,8 +31,6 @@
 #show raw: set text(font: "Fira Mono", 1.0em)
 #set raw(syntaxes: "assets/gleam.sublime-syntax")
 
-#let typst-logo(height: 1em) = box(image("/assets/typst-logo.png", height: height), height: height, radius: height * ((20pt + 0em)/(0pt + 3em.to-absolute())), clip: true)
-
 #show link: set text(blue)
 
 
@@ -81,34 +79,6 @@
     show strong: it => text(weight: "bold", it.body)
     it
 }
-#let quick-example(example-code, n, override-output: none, style-input: it => it, style-output: it => it) = grid(
-  columns: (1fr, 1fr),
-  column-gutter: 0.5em,
-  [
-    #set text(31pt)
-    #show: block.with(fill: luma(200), radius: 10pt, inset: 20pt, width: 100%, height: 100%)
-    #show: style-input
-
-    // Fix slide overriding strong color
-    #show strong: it => text(weight: "bold", it.body)
-    #example-code
-  ], (if n <= 1 { hide } else { x => x })({
-    show heading: it => it.body
-    set heading(numbering: _ => [1.])
-    set text(30pt)
-    // Fix slide overriding strong color
-    show strong: it => text(weight: "bold", it.body)
-    show: block.with(fill: luma(255), radius: 10pt, inset: 20pt, width: 100%, height: 100%)
-
-    show: style-output
-    // Evil bit hack: avoid interference between the heading here and our slide's heading by replacing it and its reference with text.
-    let sanitized-input = example-code.text.replace("= Introduction", "#block(text(1.4em, weight: \"bold\")[Introduction])").replace("@sec", "Section 1").replace("<sec>", "")
-    eval(
-      if override-output != none { override-output } else { sanitized-input },
-      mode: "markup"
-    )
-  })
-)
 
 = Motivation
 
@@ -121,52 +91,54 @@
 == Use cases
 
 - Scripts
+
   - Commands
+  
   - I/O
+  
     - Piping
 
 #pagebreak()
 
 - Glistix (https://github.com/glistix/glistix)
+
+  - Gleam #sym.arrow.r Nix
+
   - Build scripts
 
 == Why Gleam?
 
 - Syntax
+
 - Packages
+
 - Community #emoji.heart.purple
 
 = Solution
 
-== Existing Solutions
+== Existing Solution
 
-- `flicker`
+- `flicker` 
+
   - Bash script by rebecca
+
   - Temporary directory
 
 == Proposed Solution
 
 - In-compiler (or extension)
-  - `gleam run file.gleam` #pause
+
+#align(center, text(1.75em, `gleam run file.gleam`))
+
+== In-compiler
 
 - Reduced I/O
 
-  - Reuse source & config
+  - Read source & config from file
   
   - Only cache build artifacts
 
-== Proposed Solution
-
-- Pre-available dependencies
-  - Standard library
-  - I/O
-  - Command invocation #pause
-
-- Top-level comment config
-  - Config
-  - Externals
-
-== Basic Syntax
+== Configuration
 
 ```gleam
 // [dependencies]
@@ -184,7 +156,8 @@ fn main() {
 
 ```gleam
 fn main() {
-  io.println("Working...")
+  io.println("Working...") // stdlib
+  command.run("cargo build") // i/o
 }
 ```
 
